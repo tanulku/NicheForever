@@ -1,0 +1,20 @@
+## Interface: 16001
+## Title: |cffd93a3aNiche|r |cffe7c45bForever|r
+## Notes: Small-utilities bundle for WoW Forever: Fast Loot, Item Lock, Mount Trinket Swap, Vendor Restock, and Night Watchman's Torch Helper. Type |cffffd100/niche|r for settings.
+## Author: tanulku
+## Version: @project-version@
+## SavedVariables: NicheForeverDB
+## SavedVariablesPerCharacter: NicheForeverCharDB
+## IconTexture: Interface\AddOns\NicheForever\Media\icon
+## AddonCompartmentFunc: NicheForever_OnCompartmentClick
+## AddonCompartmentFuncOnEnter: NicheForever_OnCompartmentEnter
+## AddonCompartmentFuncOnLeave: NicheForever_OnCompartmentLeave
+
+Core.lua
+Loot.lua
+ItemLock.lua
+MountSwap.lua
+Restock.lua
+Torch.lua
+Options.lua
+Minimap.lua
