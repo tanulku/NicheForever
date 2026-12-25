@@ -3,6 +3,7 @@
 ## Notes: Small-utilities bundle for WoW Forever: Fast Loot, Item Lock, Mount Trinket Swap, Vendor Restock, and Night Watchman's Torch Helper. Type |cffffd100/niche|r for settings.
 ## Author: tanulku
 ## Version: @project-version@
+## X-Curse-Project-ID: 1902230
 ## SavedVariables: NicheForeverDB
 ## SavedVariablesPerCharacter: NicheForeverCharDB
 ## IconTexture: Interface\AddOns\NicheForever\Media\icon
