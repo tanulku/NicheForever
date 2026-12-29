@@ -24,14 +24,16 @@ The small-utilities bundle for **WoW Forever** (`Interface: 16001`). Niche Forev
 
 ## Running Alongside Arsenal Forever
 
-If **Arsenal Forever** is also enabled, Niche Forever automatically prints a one-time login reminder and pauses all five modules (Fast Loot, Item Lock, Mount Trinket Swap, Vendor Restock, and Night Watchman's Torch Helper) to prevent duplicate behavior or conflicts. You can safely disable standalone Niche Forever when using Arsenal Forever.
+If **Arsenal Forever** is also enabled, Niche Forever automatically prints a one-time login reminder and pauses all five modules (Fast Loot, Item Lock, Mount Trinket Swap, Vendor Restock, and Night Watchman's Torch Helper) to prevent duplicate behavior or conflicts. If **Spot Forever** is enabled without Arsenal Forever, Spot Forever automatically pauses its **Mount Trinket Swap** while Niche Forever handles it. You can safely disable standalone Niche Forever when using Arsenal Forever.
 
 ## Forever Family
 
 - **Arsenal Forever** — All-in-one flagship containing every tool in the family.
-- **Range Forever** — Live target distance counter, cast bar, ready icon, and Killing Blow alert.
+- **Range Forever** — Live target distance counter, cast bar, and 10-slot ready icon.
+- **Last Hit Forever** — Killing Blow Alert and Low-Health Execute Marker.
 - **Nemesis Forever** — World-PvP rival ledger, proximity alerts, and nameplate markers.
-- **Spot Forever** — Floating world crystal for herbs, ore, chests, and quest objects, tracking switcher, mount trinket swap, and standalone World Map.
+- **Spot Forever** — Floating world crystal for herbs, ore, chests, and quest objects, tracking switcher, mount trinket swap, World/Cave/Dungeon maps, and Gathering Nodes.
+- **Maps Forever** — Standalone World, Cave & Dungeon maps and Gathering Nodes (with optional **Maps Forever Pack** for 9 custom dungeons).
 - **Aggro Forever** — Out-of-combat hostile NPC aggro proximity warning.
 - **Niche Forever** — This small-utilities bundle.
 
