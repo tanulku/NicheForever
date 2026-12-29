@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.3] - 2026-12-29
+
+### Optimized
+- **Torch Helper (`Torch.lua`):** Coalesced `UNIT_AURA` `Sync()` calls behind a `0.1 s` pending flag and added a `notTorchID` negative cache so non-torch item links are only scanned once per session.
+- **Item Lock (`ItemLock.lua`):** Added a `1.0 s` minimum cooldown on forced `EnumerateFrames()` scans and fast-returned in `OnItemButtonUpdate` when already marked and a refresh is pending.
+- **Vendor Restock (`Restock.lua`):** Added a module-level cache for completed `R.ItemMeta` entries, merged `StatusText()` specialty-bag checks into a single pass, reused `bagState` in `MoveAmmoToSpecialtyBag`, and tracked `emptyCheckedThisVisit` (reset on `BAG_UPDATE_DELAYED`/merchant-count changes) to stop redundant empty-plan rescans.
+
 ## [1.0.2] - 2026-12-29
 
 ### Changed & Cleaned Up
