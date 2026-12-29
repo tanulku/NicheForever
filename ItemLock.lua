@@ -38,11 +38,6 @@ local function ItemLink(bag, slot)
   return fn and fn(bag, slot)
 end
 
-local function NumSlots(bag)
-  local fn = C_Container and C_Container.GetContainerNumSlots or GetContainerNumSlots
-  return fn and fn(bag) or 0
-end
-
 local function LinkID(link)
   if not link or issecret(link) or type(link) ~= "string" then return nil end
   return tonumber(link:match("item:(%d+)"))
@@ -477,6 +472,8 @@ local function MarkBlizzard(button)
   Mark(button, true)
 end
 
+local pending = false
+
 local function OnItemButtonUpdate(button)
   if not (button and Active()) then return end
   if IsForbidden(button) then return end
@@ -534,7 +531,6 @@ ScanOnOpen = function()
   ScanSoon(true)
 end
 
-local pending = false
 local function RunRefresh()
   pending = false
   local active = Active()

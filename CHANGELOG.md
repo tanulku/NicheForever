@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.4] - 2026-12-29
+
+### Fixed
+- **Item Lock, Mount Swap & Torch (`ItemLock.lua`, `MountSwap.lua`, `Torch.lua`):** Fixed forward-local `pending` reading `_G.pending` in `ItemLock.lua` so bag-button update coalescing engages (and removed dead `NumSlots`); added `issecret` guards to `MountSwap.lua` `HostileTarget()`; and tracked `attrsDirty` + `bindingsDirty` when `BAG_UPDATE_DELAYED` fires in combat so `Torch.lua` flushes secure attributes and bindings on `PLAYER_REGEN_ENABLED`.
+
+### Optimized & Tooling
+- **Vendor Restock (`Restock.lua`):** Consolidated bag classification into `ClassifyBag()` and removed duplicate specialty-bag helpers.
+- Added `.luacheckrc`, `.github/workflows/ci.yml`, and updated `.pkgmeta` ignores.
+
 ## [1.0.3] - 2026-12-29
 
 ### Optimized
