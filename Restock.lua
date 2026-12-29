@@ -265,7 +265,7 @@ local function IsCraftingReagent(itemID)
   if not itemID then return false end
   local infoFn = C_Item and C_Item.GetItemInfo or GetItemInfo
   if not infoFn then return false end
-  local ok, flag = pcall(function() return select(17, infoFn(itemID)) end)
+  local ok, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, flag = pcall(infoFn, itemID)
   return ok and CleanBool(flag) == true
 end
 
@@ -377,6 +377,9 @@ local function EquippedAmmoBagCapacity(wantedSub, maxStack)
 end
 
 function R:StatusText()
+  if ns.arsenalActive then
+    return "Paused while Arsenal Forever is enabled."
+  end
   local sub, ammoName = self:EquippedAmmoType()
   local bagSummary = AllSpecialtyBagsSummary()
   if sub then
@@ -495,6 +498,7 @@ local function SnapshotBags()
   local bagCounts = {}   -- [itemID] = exact total across all bags 0..MaxBagIndex() (incl. quivers, pouches & Reagent Bag)
   local ammoBags = {}    -- [2|3] = { label, totalSlots, freeSlots, partialRoom = {}, bags = {} }
   local reagentBags = { totalSlots = 0, freeSlots = 0, partialRoom = {}, bags = {} }
+  local maxStackCache = {}
 
   local maxBag = MaxBagIndex()
   for bag = 0, maxBag do
@@ -528,8 +532,13 @@ local function SnapshotBags()
       local id, count = ReadSlotItem(bag, slot)
       if id and count and count > 0 then
         bagCounts[id] = (bagCounts[id] or 0) + count
-        local _, _, maxStack = R.ItemMeta(id)
-        if maxStack and maxStack > count then
+        local maxStack = maxStackCache[id]
+        if maxStack == nil then
+          local _, _, ms = R.ItemMeta(id)
+          maxStack = ms or 0
+          maxStackCache[id] = maxStack
+        end
+        if maxStack > count then
           local room = maxStack - count
           if isReagent then
             reagentBags.partialRoom[id] = (reagentBags.partialRoom[id] or 0) + room

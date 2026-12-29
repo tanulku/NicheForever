@@ -323,7 +323,7 @@ local function BusyOrBlocked()
 end
 
 ---------------------------------------------------------------------------
--- Keybind helpers (same conventions as Hunter.lua)
+-- Keybind helpers
 ---------------------------------------------------------------------------
 local function NormalizeKey(key)
   if type(key) ~= "string" then return "" end
@@ -387,7 +387,7 @@ holder:SetClampedToScreen(true)
 holder:SetMovable(true)
 holder:EnableMouse(false)
 
--- Soft drop shadow matching the Standalone World Map
+-- Soft drop shadow
 local dropShadow = holder:CreateTexture(nil, "BACKGROUND", nil, -2)
 dropShadow:SetTexture(DROP_SHADOW)
 dropShadow:SetPoint("TOPLEFT", holder, "TOPLEFT", -11, 10)
@@ -475,7 +475,7 @@ local function ApplyHolderLayer()
     holder:SetFrameLevel(level)
   else
     -- Standard HUD layer: stays behind Blizzard's World Map (FULLSCREEN/HIGH/MEDIUM),
-    -- the Standalone World Map (MEDIUM), and standard UI panels.
+    -- standard UI panels.
     holder:SetFrameStrata("LOW")
     holder:SetFrameLevel(20)
   end
