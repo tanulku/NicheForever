@@ -114,9 +114,12 @@ local function EdgeShade(parent, point, size, vertical, flip, alpha)
     t:SetPoint("BOTTOM" .. point)
     t:SetWidth(size)
   end
-  local dark, clear = CreateColor(c[1], c[2], c[3], alpha), CreateColor(c[1], c[2], c[3], 0)
-  local ok = pcall(t.SetGradient, t, vertical and "VERTICAL" or "HORIZONTAL",
-    flip and dark or clear, flip and clear or dark)
+  local ok = false
+  if CreateColor and t.SetGradient then
+    local dark, clear = CreateColor(c[1], c[2], c[3], alpha), CreateColor(c[1], c[2], c[3], 0)
+    ok = pcall(t.SetGradient, t, vertical and "VERTICAL" or "HORIZONTAL",
+      flip and dark or clear, flip and clear or dark)
+  end
   if not ok then t:SetColorTexture(c[1], c[2], c[3], alpha * 0.4) end
 end
 
@@ -289,7 +292,9 @@ local function Build()
   frame = CreateFrame("Frame", "NicheForeverOptions", UIParent, "BackdropTemplate")
   frame:SetSize(720, 640)
   frame:SetPoint("CENTER", 0, 20)
-  frame:SetFrameStrata("DIALOG")
+  -- Same strata as Blizzard's Bags/Spellbook/CharacterFrame (MEDIUM) with SetToplevel(true)
+  -- so dragging items into slots works cleanly.
+  frame:SetFrameStrata("MEDIUM")
   frame:SetToplevel(true)
   frame:SetClampedToScreen(true)
   frame:SetMovable(true)
@@ -308,7 +313,7 @@ local function Build()
   header:SetHeight(58)
 
   local logo = header:CreateTexture(nil, "ARTWORK")
-  logo:SetTexture("Interface\\AddOns\\NicheForever\\Media\\minimap")
+  logo:SetTexture("Interface\\AddOns\\NicheForever\\Media\\minimap", "CLAMP", "CLAMP", "TRILINEAR")
   logo:SetSize(44, 44)
   logo:SetPoint("LEFT", 10, 0)
 
@@ -449,6 +454,11 @@ local function Build()
   local torchKeyBtn = Button(page, "Not bound", 114)
   torchKeyBtn:SetPoint("LEFT", torchKeyLbl, "RIGHT", 6, 0)
   torchKeyBtn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  torchKeyBtn:EnableKeyboard(false)
+  torchKeyBtn:EnableMouseWheel(false)
+  if torchKeyBtn.SetPropagateKeyboardInput then
+    pcall(torchKeyBtn.SetPropagateKeyboardInput, torchKeyBtn, true)
+  end
   AttachTooltip(torchKeyBtn, "Optional keybind to light Night Watchman's Torch (or use /click NicheForeverTorchBtn). Left-click and press a key, mouse button, or Shift+Scroll; Esc cancels; Right-click clears.")
 
   local torchPreview = Button(page, "Preview", 76, function()
@@ -500,6 +510,8 @@ local function Build()
     if not torchCapturing then return end
     torchCapturing = false
     pcall(frame.UnregisterEvent, frame, "PLAYER_REGEN_DISABLED")
+    torchKeyBtn:SetScript("OnKeyDown", nil)
+    torchKeyBtn:SetScript("OnMouseWheel", nil)
     torchKeyBtn:EnableKeyboard(false)
     torchKeyBtn:EnableMouseWheel(false)
     if not InCombatLockdown() and torchKeyBtn.SetPropagateKeyboardInput then
@@ -508,18 +520,47 @@ local function Build()
     RefreshTorchSection()
   end
 
-  torchKeyBtn:SetScript("OnClick", function(_, btn)
-    if torchCapturing then
-      local mapped = TORCH_MOUSE_MAP[btn]
-      if mapped and ns.Torch then
-        ns.Torch:SetBinding(TorchModPrefix() .. mapped)
+  local function OnTorchKeyDown(self, key)
+    if not torchCapturing then
+      self:SetScript("OnKeyDown", nil)
+      self:EnableKeyboard(false)
+      if not InCombatLockdown() and self.SetPropagateKeyboardInput then
+        pcall(self.SetPropagateKeyboardInput, self, true)
       end
+      return
+    end
+    if key == "ESCAPE" then
       StopTorchCapture()
       return
     end
+    if TORCH_IGNORE_KEYS[key] then return end
+    if ns.Torch then ns.Torch:SetBinding(TorchModPrefix() .. key) end
+    StopTorchCapture()
+  end
+
+  local function OnTorchMouseWheel(self, delta)
+    if not torchCapturing then
+      self:SetScript("OnMouseWheel", nil)
+      self:EnableMouseWheel(false)
+      return
+    end
+    local wheel = delta > 0 and "MOUSEWHEELUP" or "MOUSEWHEELDOWN"
+    if ns.Torch then ns.Torch:SetBinding(TorchModPrefix() .. wheel) end
+    StopTorchCapture()
+  end
+
+  torchKeyBtn:SetScript("OnClick", function(_, btn)
     if btn == "RightButton" then
-      if ns.Torch then ns.Torch:SetBinding("") end
-      RefreshTorchSection()
+      if torchCapturing then
+        StopTorchCapture()
+      else
+        if ns.Torch then ns.Torch:SetBinding("") end
+        RefreshTorchSection()
+      end
+      return
+    end
+    if torchCapturing then
+      StopTorchCapture()
       return
     end
     if InCombatLockdown() then
@@ -528,6 +569,8 @@ local function Build()
     end
     torchCapturing = true
     torchKeyBtn:SetText("Press a key...")
+    torchKeyBtn:SetScript("OnKeyDown", OnTorchKeyDown)
+    torchKeyBtn:SetScript("OnMouseWheel", OnTorchMouseWheel)
     torchKeyBtn:EnableKeyboard(true)
     torchKeyBtn:EnableMouseWheel(true)
     if torchKeyBtn.SetPropagateKeyboardInput then
@@ -536,22 +579,13 @@ local function Build()
     pcall(frame.RegisterEvent, frame, "PLAYER_REGEN_DISABLED")
   end)
 
-  torchKeyBtn:SetScript("OnKeyDown", function(_, key)
+  torchKeyBtn:HookScript("OnMouseDown", function(_, mouseBtn)
     if not torchCapturing then return end
-    if key == "ESCAPE" then
+    local mapped = TORCH_MOUSE_MAP[mouseBtn]
+    if mapped and ns.Torch then
+      ns.Torch:SetBinding(TorchModPrefix() .. mapped)
       StopTorchCapture()
-      return
     end
-    if TORCH_IGNORE_KEYS[key] then return end
-    if ns.Torch then ns.Torch:SetBinding(TorchModPrefix() .. key) end
-    StopTorchCapture()
-  end)
-
-  torchKeyBtn:SetScript("OnMouseWheel", function(_, delta)
-    if not torchCapturing then return end
-    local wheel = delta > 0 and "MOUSEWHEELUP" or "MOUSEWHEELDOWN"
-    if ns.Torch then ns.Torch:SetBinding(TorchModPrefix() .. wheel) end
-    StopTorchCapture()
   end)
 
   torchOn:HookScript("OnClick", RefreshTorchSection)
@@ -593,8 +627,10 @@ local function Build()
 end
 
 function O:Show()
+  if not ns.db then return end
   if not frame then Build() end
   frame:Show()
+  if frame.Raise then frame:Raise() end
 end
 
 function O:Hide()

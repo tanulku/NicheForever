@@ -1007,15 +1007,17 @@ local function CreatePopup()
   bg:SetPoint("TOPLEFT", 1, -1)
   bg:SetPoint("BOTTOMRIGHT", -1, 1)
   bg:SetColorTexture(1, 1, 1, 1)
-  if bg.SetGradient then
-    pcall(bg.SetGradient, bg, "VERTICAL",
+  local ok = false
+  if CreateColor and bg.SetGradient then
+    ok = pcall(bg.SetGradient, bg, "VERTICAL",
       CreateColor(0.11, 0.08, 0.08, 0.97), CreateColor(0.05, 0.04, 0.04, 0.98))
-  else
+  end
+  if not ok then
     bg:SetColorTexture(0.08, 0.06, 0.06, 0.97)
   end
 
   local logo = f:CreateTexture(nil, "ARTWORK")
-  logo:SetTexture(MINIMAP_ICON)
+  logo:SetTexture(MINIMAP_ICON, "CLAMP", "CLAMP", "TRILINEAR")
   logo:SetSize(22, 22)
   logo:SetPoint("TOPLEFT", 12, -10)
 

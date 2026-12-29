@@ -68,7 +68,7 @@ local function RegisterSettings()
   open:SetPoint("TOPLEFT", desc, "BOTTOMLEFT", 0, -16)
   open:SetText("Open Niche Forever settings")
   open:SetScript("OnClick", function()
-    if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
+    if SettingsPanel and SettingsPanel:IsShown() and not InCombatLockdown() then HideUIPanel(SettingsPanel) end
     if ns.Options then ns.Options:Show() end
   end)
 
@@ -99,6 +99,8 @@ frame:SetScript("OnEvent", function(_, event, arg)
     if ns.arsenalActive then
       Print("Arsenal Forever is already enabled and includes Niche Forever's features. Pausing Niche Forever's Fast Loot, Item Lock, Mount Trinket Swap, Vendor Restock, and Torch Helper to avoid duplicates — you can safely disable standalone Niche Forever.")
     end
+    frame:UnregisterEvent("ADDON_LOADED")
+    frame:UnregisterEvent("PLAYER_LOGIN")
   end
 end)
 

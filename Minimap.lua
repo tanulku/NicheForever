@@ -28,6 +28,15 @@ local function ShowTooltip(owner, anchor)
   GameTooltip:Show()
 end
 
+local function DragOnUpdate()
+  local mx, my = Minimap:GetCenter()
+  local s = Minimap:GetEffectiveScale()
+  if not (mx and my and s and s > 0) then return end
+  local cx, cy = GetCursorPosition()
+  ns.db.minimapAngle = math.deg(math.atan2(cy / s - my, cx / s - mx))
+  UpdatePosition()
+end
+
 local function Build()
   button = CreateFrame("Button", "NicheForeverMinimapButton", Minimap)
   button:SetSize(31, 31)
@@ -44,7 +53,7 @@ local function Build()
   bg:SetVertexColor(0.08, 0.06, 0.06, 1)
 
   local icon = button:CreateTexture(nil, "ARTWORK")
-  icon:SetTexture(ICON)
+  icon:SetTexture(ICON, "CLAMP", "CLAMP", "TRILINEAR")
   icon:SetSize(22, 22)
   icon:SetPoint("CENTER", 0, 1)
 
@@ -58,16 +67,9 @@ local function Build()
   button:SetScript("OnClick", function()
     ns:OpenSettings()
   end)
-  button:SetScript("OnDragStart", function(self)
-    self:SetScript("OnUpdate", function()
-      local mx, my = Minimap:GetCenter()
-      local cx, cy = GetCursorPosition()
-      local s = Minimap:GetEffectiveScale()
-      ns.db.minimapAngle = math.deg(math.atan2(cy / s - my, cx / s - mx))
-      UpdatePosition()
-    end)
-  end)
+  button:SetScript("OnDragStart", function(self) self:SetScript("OnUpdate", DragOnUpdate) end)
   button:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+  button:SetScript("OnHide", function(self) self:SetScript("OnUpdate", nil) end)
   button:SetScript("OnEnter", function(self) ShowTooltip(self) end)
   button:SetScript("OnLeave", function() GameTooltip:Hide() end)
 end
