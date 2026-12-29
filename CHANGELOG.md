@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.2] - 2026-12-29
+
+### Changed & Cleaned Up
+- **Mount Swap & Restock (`MountSwap.lua`, `Restock.lua`):** Extracted shared wait/retry helpers and short-circuited idle `BAG_UPDATE_DELAYED` in `MountSwap`; removed `pcall` closure in `IsCraftingReagent`, added per-pass `maxStackCache` in `SnapshotBags`, and included paused status in `StatusText()`.
+- **Cleanup & Docs (`Core.lua`, `Torch.lua`, `README.md`):** Removed unused `DEFAULTS.scale` and `restockAmmoTarget`, fixed stale `Torch.lua` comments, documented **Spot Forever** coexistence and updated the Forever Family list in `README.md`, and upgraded CI to `actions/checkout@v5`.
+
 ## [1.0.1] - 2026-12-29
 
 ### Fixed & Optimized
