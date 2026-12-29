@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1] - 2026-12-29
+
+### Fixed & Optimized
+- **Item Lock (`ItemLock.lua`):** Eliminated the closed-bag frame-enumeration scan storm and added `IsForbidden` guards, weak-key tables, and secret-value checks.
+- **Torch Helper (`Torch.lua`, `Options.lua`):** Switched to a lazy state driver and bag slot cache, and detached `OnKeyDown`/`OnMouseWheel` on the keybind button at idle so keystrokes are never swallowed outside active capture.
+- **Fast Loot & Vendor Restock (`Loot.lua`, `Restock.lua`):** Added `Loot` event debounce and guarded `CreateColor` calls.
+- **Settings & Minimap (`Options.lua`, `Minimap.lua`, `Core.lua`):** Moved settings window from `DIALOG` to `MEDIUM` strata, removed whole-page `0.65` dimming when paused under **Arsenal Forever** (gold paused header notice retained), removed duplicate login frame, enabled `TRILINEAR` icon filtering, and added `DragOnUpdate`/`OnHide` minimap cleanup.
+
 ## [1.0.0] - 2026-12-24
 
 Initial standalone release of **Niche Forever** — the small-utilities bundle for WoW Forever (`Interface: 16001`).
